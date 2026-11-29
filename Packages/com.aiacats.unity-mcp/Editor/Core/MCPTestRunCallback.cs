@@ -35,7 +35,8 @@ namespace ClaudeCodeMCP.Editor.Core
             foreach (var r in _results)
                 resultsArray.Add(r);
 
-            _state.OnTestRunCompleted(resultsArray);
+            // 件数は実行全体の数を渡す（results は returnOnlyFailures で失敗だけになるので、数えると全件成功が 0 件に見える）
+            _state.OnTestRunCompleted(resultsArray, result.PassCount, result.FailCount, result.SkipCount + result.InconclusiveCount);
         }
 
         public void TestStarted(ITestAdaptor test)

@@ -397,7 +397,7 @@ class ClaudeCodeMCPUnityServer {
                 },
                 testFilter: {
                   type: 'string',
-                  description: 'Specific test name or class name to filter (must include namespace). Omit to run all tests.'
+                  description: 'Namespace, class or full test name to run (with namespace, e.g. MyNs.MyTests or MyNs.MyTests.MyCase). Everything under it runs. Omit to run all tests.'
                 },
                 returnOnlyFailures: {
                   type: 'boolean',

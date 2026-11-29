@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-11-29
+
+### Fixed
+- **`run_tests` の `testFilter` に名前空間・クラス名を渡すと 0 件になっていた**。`Filter.testNames`（完全一致）に入れていたため、テストメソッドの完全名でしか当たらなかった。
+  `Filter.groupNames` に `^<名前>(\.|\(|$)` の正規表現で渡し、名前空間・クラス・テスト 1 件のどれでも、その下を全部流すようにした。
+- **`run_tests` の件数が、全件成功のとき 0 になっていた**。`returnOnlyFailures`（既定 true）で失敗だけを返す一覧を数えていたため、テストが無いのと見分けられなかった。
+  件数（`totalCount`・`passedCount`・`failedCount`・新しい `skippedCount`）は実行全体の数（`RunFinished` の PassCount・FailCount・SkipCount）にし、返した件数は `returnedCount` に分けた。
+
 ## [1.6.2] - 2026-11-15
 
 ### Added

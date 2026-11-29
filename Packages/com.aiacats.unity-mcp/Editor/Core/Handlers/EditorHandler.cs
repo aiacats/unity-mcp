@@ -150,11 +150,16 @@ namespace ClaudeCodeMCP.Editor.Core.Handlers
         private bool _isRunning;
         private string _status = "idle";
 
-        public void OnTestRunCompleted(JArray results)
+        private int _passed, _failed, _skipped;
+
+        public void OnTestRunCompleted(JArray results, int passed, int failed, int skipped)
         {
             lock (_lock)
             {
                 _lastResults = results;
+                _passed = passed;
+                _failed = failed;
+                _skipped = skipped;
                 _isRunning = false;
                 _status = "completed";
             }
@@ -196,9 +201,12 @@ namespace ClaudeCodeMCP.Editor.Core.Handlers
                 if (_lastResults != null)
                 {
                     result["results"] = _lastResults;
-                    result["totalCount"] = _lastResults.Count;
-                    result["passedCount"] = _lastResults.Count(r => r["result"]?.ToString() == "Passed");
-                    result["failedCount"] = _lastResults.Count(r => r["result"]?.ToString() == "Failed");
+                    // 実行全体の件数（results は失敗だけのことがある）。0 件なら絞り込みに何も当たっていない
+                    result["totalCount"] = _passed + _failed + _skipped;
+                    result["passedCount"] = _passed;
+                    result["failedCount"] = _failed;
+                    result["skippedCount"] = _skipped;
+                    result["returnedCount"] = _lastResults.Count;
                 }
                 return result;
             }
@@ -252,7 +260,11 @@ namespace ClaudeCodeMCP.Editor.Core.Handlers
 
                 var filter = new Filter { testMode = mode };
                 if (!string.IsNullOrEmpty(testFilter))
-                    filter.testNames = new[] { testFilter };
+                {
+                    // testNames は完全一致なので、クラス名・名前空間を渡すと 0 件になる。
+                    // groupNames（正規表現。テストの完全名と親の名前に当てる）で、渡した名前そのものか、その下の全部に当てる
+                    filter.groupNames = new[] { "^" + System.Text.RegularExpressions.Regex.Escape(testFilter) + @"(\.|\(|$)" };
+                }
 
                 testRunnerApi.Execute(new ExecutionSettings(filter));
 
