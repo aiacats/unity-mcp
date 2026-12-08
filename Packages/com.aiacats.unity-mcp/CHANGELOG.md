@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.4] - 2026-12-09
+
+### Fixed
+- 各案件の `Packages/com.aiacats.unity-mcp` を 1 つの本体へのジャンクション / シンボリックリンクにしたとき、ブリッジ（Server~/index.js）が本体の場所からプロジェクトを探し、全案件が本体側のプロジェクトを指していた。起動時に渡されたパス（`process.argv[1]`）から辿るようにした（Node は import.meta.url をリンクの実体に解決する）。
+
 ## [1.6.3] - 2026-11-29
 
 ### Fixed

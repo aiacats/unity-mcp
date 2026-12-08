@@ -8,7 +8,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
+// プロジェクトの場所は、起動時に渡されたパス（process.argv[1]）から辿る。
+// import.meta.url はジャンクション / シンボリックリンクを解決した実体の場所になるので、
+// 1 つの本体を各案件の Packages/ からジャンクションで指す構成だと、全案件が本体の場所（別のプロジェクト）を指してしまう。
+// argv[1] は「Packages/com.aiacats.unity-mcp/Server~/index.js」のように .mcp.json に書いた側のパスのまま残る。
+const HERE = path.dirname(process.argv[1] ? path.resolve(process.argv[1]) : fileURLToPath(import.meta.url));
 const NEWLINE = String.fromCharCode(10);
 
 /** 区切りを "/" に統一し末尾の区切りを落とす。Unity 側 MCPEndpointFile と同じ規則。 */
